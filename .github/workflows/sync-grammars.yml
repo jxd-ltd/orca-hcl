@@ -1,0 +1,55 @@
+# Opens a pull request when HashiCorp changes the grammars this plugin ships.
+name: Sync grammars
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  # Pull requests opened with this token start no workflows, so validation is started by hand.
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Copy the grammars from hashicorp/syntax
+        id: copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api repos/hashicorp/syntax/commits/main --jq .sha)
+          for file in terraform.tmGrammar.json hcl.tmGrammar.json; do
+            gh api "repos/hashicorp/syntax/contents/syntaxes/$file?ref=$sha" \
+              -H "Accept: application/vnd.github.raw" > "syntaxes/$file"
+          done
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.copy.outputs.sha }}
+        run: |
+          if git diff --quiet; then
+            echo "The grammars match hashicorp/syntax@$SHA."
+            exit 0
+          fi
+          branch="sync-grammars/${SHA:0:12}"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "$branch already has this update."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "feat: update grammars from hashicorp/syntax@${SHA:0:12}"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "feat: update grammars from hashicorp/syntax@${SHA:0:12}" \
+            --body "HashiCorp changed the grammars in https://github.com/hashicorp/syntax/commit/$SHA. Check the highlighting in Orca, then bump \`version\` in \`orca-plugin.json\` and tag the release."
+          gh workflow run validate.yml --ref "$branch"

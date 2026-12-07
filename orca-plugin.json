@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "hcl",
+  "name": "HCL",
+  "version": "1.0.0",
+  "description": "Syntax highlighting for Terraform and OpenTofu files, and for plain HCL, using HashiCorp's grammars.",
+  "author": {
+    "name": "JXD",
+    "url": "https://jxd.dev"
+  },
+  "repository": "https://github.com/jxd-ltd/orca-hcl",
+  "homepage": "https://jxd.dev/tools/orca-hcl/",
+  "license": "MPL-2.0",
+  "icon": "images/icon.png",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "contributes": {
+    "syntaxes": [
+      {
+        "id": "terraform",
+        "title": "Terraform and OpenTofu",
+        "scopeName": "source.hcl.terraform",
+        "path": "syntaxes/terraform.tmGrammar.json",
+        "configuration": "syntaxes/language-configuration.json",
+        "extensions": [
+          ".tf",
+          ".tofu",
+          ".tfvars",
+          ".tfbackend"
+        ]
+      },
+      {
+        "id": "hcl",
+        "title": "HCL",
+        "scopeName": "source.hcl",
+        "path": "syntaxes/hcl.tmGrammar.json",
+        "configuration": "syntaxes/language-configuration.json",
+        "extensions": [
+          ".hcl"
+        ],
+        "filenames": [
+          ".terraformrc",
+          "terraform.rc",
+          ".tofurc",
+          "tofu.rc"
+        ]
+      }
+    ]
+  },
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "A purple riso print of a server drawn as a dashed outline beside the same server built from stacked blocks"
+  },
+  "screenshots": [
+    {
+      "path": "images/screenshot-encryption.png",
+      "alt": "An OpenTofu file in Orca with the terraform, required_providers and encryption blocks highlighted",
+      "caption": "OpenTofu state encryption in a .tofu file"
+    },
+    {
+      "path": "images/screenshot-heredoc.png",
+      "alt": "An OpenTofu file in Orca with a for expression, string interpolation and a heredoc highlighted",
+      "caption": "For expressions, interpolation and heredocs"
+    },
+    {
+      "path": "images/screenshot-test.png",
+      "alt": "An OpenTofu test file in Orca with run, assert and variables blocks highlighted",
+      "caption": "A .tofutest.hcl file"
+    }
+  ]
+}

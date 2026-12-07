@@ -1,0 +1,45 @@
+# Runs Orca's own plugin validator, from its latest release, the same check the plugin directory runs.
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plugin
+
+      - name: Check out the latest Orca release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo stablyai/orca --json tagName --jq .tagName)
+          echo "Validating against Orca $tag"
+          git clone --quiet --depth 1 --branch "$tag" https://github.com/stablyai/orca.git orca
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: orca/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: orca/package.json
+
+      - name: Install the validator's dependencies
+        working-directory: orca
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @orca/process-host run build
+
+      - name: Validate the plugin
+        working-directory: orca
+        run: node config/scripts/plugin-authoring/content-validation/validate-plugin-files.mjs ../plugin
