@@ -1,5 +1,5 @@
-# Opens a pull request when HashiCorp changes the grammars in hashicorp/syntax. Pull requests opened
-# with the workflow token start no other workflows, so Validate runs when the pull request is merged.
+# Opens a pull request when HashiCorp changes the grammars in hashicorp/syntax. GitHub holds workflow
+# runs on pull requests that Actions opens, so Validate starts once someone clicks "Approve and run".
 name: Sync grammars
 
 on:
@@ -29,4 +29,4 @@ jobs:
           branch: sync-grammars
           commit-message: "feat: update grammars from hashicorp/syntax"
           title: "feat: update grammars from hashicorp/syntax"
-          body: Check the highlighting in Orca, bump `version` in `orca-plugin.json`, merge, then tag the release.
+          body: Click "Approve and run" to start Validate. Check the highlighting in Orca, bump `version` in `orca-plugin.json`, merge, then tag the release.
