@@ -1,4 +1,5 @@
-# Opens a pull request when HashiCorp changes the grammars this plugin ships.
+# Pushes a branch and opens an issue when HashiCorp changes the grammars this plugin ships. An issue,
+# not a pull request, because the jxd-ltd organisation does not let Actions open pull requests.
 name: Sync grammars
 
 on:
@@ -8,8 +9,8 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
-  # Pull requests opened with this token start no workflows, so validation is started by hand.
+  issues: write
+  # Pushes with this token start no workflows, so validation is started by hand.
   actions: write
 
 jobs:
@@ -30,7 +31,7 @@ jobs:
           done
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Open a pull request
+      - name: Push a branch and open an issue
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.copy.outputs.sha }}
@@ -49,7 +50,7 @@ jobs:
           git switch -c "$branch"
           git commit -am "feat: update grammars from hashicorp/syntax@${SHA:0:12}"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "feat: update grammars from hashicorp/syntax@${SHA:0:12}" \
-            --body "HashiCorp changed the grammars in https://github.com/hashicorp/syntax/commit/$SHA. Check the highlighting in Orca, then bump \`version\` in \`orca-plugin.json\` and tag the release."
           gh workflow run validate.yml --ref "$branch"
+          gh issue create \
+            --title "Grammars changed in hashicorp/syntax@${SHA:0:12}" \
+            --body "HashiCorp changed the grammars in https://github.com/hashicorp/syntax/commit/$SHA. The branch \`$branch\` has the new files. Open a pull request from it: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch. Check the highlighting in Orca, bump \`version\` in \`orca-plugin.json\`, merge, then tag the release."
