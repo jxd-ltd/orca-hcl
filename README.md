@@ -32,7 +32,7 @@ The plugin is content only. It runs no code, so Orca installs it without asking 
 
 The grammars are `terraform.tmGrammar.json` and `hcl.tmGrammar.json` from [hashicorp/syntax](https://github.com/hashicorp/syntax), unchanged. The language configuration comes from [hashicorp/vscode-terraform](https://github.com/hashicorp/vscode-terraform). We trimmed it to the settings Orca reads, wrote its pairs in the form Orca expects, and dropped auto-closing for `'`, because HCL has no single-quoted strings. HashiCorp's licence files are in [`syntaxes/`](syntaxes).
 
-Every Monday a workflow compares the grammars with hashicorp/syntax. When they change, it pushes the new files to a branch and opens an issue.
+Every Monday a workflow compares the grammars with hashicorp/syntax and opens a pull request when they change.
 
 ## Licence
 
