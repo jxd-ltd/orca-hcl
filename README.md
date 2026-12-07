@@ -2,7 +2,7 @@
 
 Syntax highlighting for Terraform and OpenTofu® files in [Orca](https://orca.dev), and for every other HCL file.
 
-Orca shows `.tofu` files as plain text. This plugin colours them, along with `.tf`, `.tfvars`, test files, lock files and CLI config, using the TextMate grammars HashiCorp ships in its Terraform extension for VS Code.
+Orca shows `.tofu` files as plain text. This plugin colours them, along with `.tf`, `.tfvars`, test files, lock files and CLI config, using the TextMate grammars HashiCorp publishes in [hashicorp/syntax](https://github.com/hashicorp/syntax).
 
 [Open in Orca](https://orca.dev/plugins/jxd-ltd.hcl?catalog=community)
 
